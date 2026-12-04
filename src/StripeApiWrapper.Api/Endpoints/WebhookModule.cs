@@ -1,11 +1,13 @@
+using Carter;
 using Stripe;
 using StripeApiWrapper.Api.Services;
+using StripeApiWrapper.Api.Services.Interfaces;
 
 namespace StripeApiWrapper.Api.Endpoints;
 
-public static class WebhookEndpoints
+public sealed class WebhookModule : ICarterModule
 {
-    public static void MapWebhookEndpoints(this WebApplication app)
+    public void AddRoutes(IEndpointRouteBuilder app)
     {
         app.MapPost("/api/webhooks/stripe", async (
             HttpRequest request,

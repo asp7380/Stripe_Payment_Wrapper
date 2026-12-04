@@ -1,6 +1,7 @@
 using Microsoft.Extensions.Options;
 using Stripe;
 using StripeApiWrapper.Api.Options;
+using StripeApiWrapper.Api.Services.Interfaces;
 
 namespace StripeApiWrapper.Api.Services;
 

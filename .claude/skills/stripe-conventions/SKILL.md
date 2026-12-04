@@ -5,15 +5,23 @@ description: Code conventions for the .NET Stripe payment microservice (stripe-p
 
 # Stripe payment service conventions
 
-ASP.NET Core **Minimal API**, **.NET 10**, `Stripe.net` **52.1.1**, `Scrutor` for DI scanning,
-Swashbuckle (dev-only). No MVC controllers — endpoints are extension methods mapped in
-`Program.cs`. All code under `src/StripeApiWrapper.Api/`.
+ASP.NET Core **Minimal API**, **.NET 10**, `Stripe.net` **52.1.1**, `Carter` **10.0.0** for
+endpoint modules, `Scrutor` for DI scanning, Swashbuckle (dev-only). No MVC controllers —
+endpoints are **Carter modules** auto-discovered at startup. All code under
+`src/StripeApiWrapper.Api/`.
 
 ## Layout & patterns
-- **Endpoints**: `Endpoints/*Endpoints.cs`, each a static class with a
-  `Map<Name>Endpoints(this WebApplication)` extension, called in `Program.cs`
-  (`MapPaymentEndpoints`, `MapWebhookEndpoints`). Validate input, catch `StripeException`
-  (→ `Results.Problem` 400) and `ArgumentException` (→ 400).
+- **Endpoints**: `Endpoints/*Module.cs`, each a `sealed class` implementing
+  `Carter.ICarterModule` with `AddRoutes(IEndpointRouteBuilder app)` (`PaymentModule`,
+  `WebhookModule`). Carter discovers them via `builder.Services.AddCarter()` and maps them with
+  `app.MapCarter()` — **do not** add per-endpoint `Map*` extension calls to `Program.cs`; just
+  add a new module class and it's wired automatically. Inside `AddRoutes`, validate input, catch
+  `StripeException` (→ `Results.Problem` 400) and `ArgumentException` (→ 400). (Carter version
+  tracks the TFM: `Carter 10.x` = net10.0; `11.x` requires net11.)
+- **Service registration**: all non-endpoint DI lives in one extension method,
+  `Extensions/ServiceCollectionExtensions.cs` → `AddApiServices(this IServiceCollection,
+  IConfiguration)`, called once from `Program.cs`. Add new manual registrations there (not inline
+  in `Program.cs`). Carter endpoints are the only thing registered separately (`AddCarter()`).
 - **Services**: interface + `sealed` impl in `Services/`. Any class implementing
   `IPaymentService` is **auto-registered scoped by Scrutor** — just add the class, no manual
   DI. Services needing a typed `HttpClient` or other wiring (e.g. `IFulfillmentNotifier` →
@@ -24,8 +32,10 @@ Swashbuckle (dev-only). No MVC controllers — endpoints are extension methods m
 - **Options**: `Options/StripeOptions.cs`, bound from config section `Stripe`,
   `ValidateDataAnnotations().ValidateOnStart()`. `SecretKey` is `[Required]`; webhook/
   fulfillment settings are optional so dev/tests boot without them.
-- **Program.cs** ends with `public partial class Program;` so tests can use
-  `WebApplicationFactory<Program>`.
+- **Program.cs** is intentionally thin: Serilog host config, `AddCarter()` +
+  `AddApiServices(builder.Configuration)`, the guarded startup `Database.Migrate()`, dev Swagger,
+  `app.MapCarter()`, `app.Run()`. It ends with `public partial class Program;` so tests can use
+  `WebApplicationFactory<Program>` (which is also what makes Carter discover the modules in-test).
 
 ## Payment creation
 `StripePaymentService` uses the **PaymentIntent** API with `Confirm = true` (create+confirm in
