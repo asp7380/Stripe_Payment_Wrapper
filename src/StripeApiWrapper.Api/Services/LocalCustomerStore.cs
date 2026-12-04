@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using StripeApiWrapper.Api.Constants;
 using StripeApiWrapper.Api.Data;
 using StripeApiWrapper.Api.Data.Entities;
+using StripeApiWrapper.Api.Services.Interfaces;
 
 namespace StripeApiWrapper.Api.Services;
 

@@ -6,6 +6,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Stripe;
 using StripeApiWrapper.Api.Services;
+using StripeApiWrapper.Api.Services.Interfaces;
 
 namespace StripeApiWrapper.Api.Tests;
 

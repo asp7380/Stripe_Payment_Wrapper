@@ -1,5 +1,6 @@
 using Stripe;
 using StripeApiWrapper.Api.Contracts;
+using StripeApiWrapper.Api.Services.Interfaces;
 
 namespace StripeApiWrapper.Api.Services;
 

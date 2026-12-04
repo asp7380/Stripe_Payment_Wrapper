@@ -1,12 +1,14 @@
+using Carter;
 using Stripe;
 using StripeApiWrapper.Api.Contracts;
 using StripeApiWrapper.Api.Services;
+using StripeApiWrapper.Api.Services.Interfaces;
 
 namespace StripeApiWrapper.Api.Endpoints;
 
-public static class PaymentEndpoints
+public sealed class PaymentModule : ICarterModule
 {
-    public static void MapPaymentEndpoints(this WebApplication app)
+    public void AddRoutes(IEndpointRouteBuilder app)
     {
         app.MapPost("/api/payments", async (
             CreatePaymentRequest request,

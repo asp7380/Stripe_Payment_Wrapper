@@ -1,6 +1,6 @@
 using Stripe;
 
-namespace StripeApiWrapper.Api.Services;
+namespace StripeApiWrapper.Api.Services.Interfaces;
 
 // Seam over EventUtility.ConstructEvent so the webhook endpoint can be tested
 // without computing real Stripe signatures.

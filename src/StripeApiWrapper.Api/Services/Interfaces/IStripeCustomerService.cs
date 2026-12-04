@@ -1,7 +1,7 @@
 using Stripe;
 using StripeApiWrapper.Api.Contracts;
 
-namespace StripeApiWrapper.Api.Services;
+namespace StripeApiWrapper.Api.Services.Interfaces;
 
 public interface IStripeCustomerService
 {
